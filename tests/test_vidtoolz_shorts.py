@@ -20,6 +20,18 @@ def test_create_parser():
     assert result.time == 60
     assert result.startat == 0.0
     assert result.ratio == 1.0
+    assert result.no_subscribe is False
+
+
+def test_no_subscribe_flag():
+    subparser = ArgumentParser().add_subparsers()
+    parser = w.create_parser(subparser)
+
+    result = parser.parse_args(["hello", "-ns"])
+    assert result.no_subscribe is True
+
+    result = parser.parse_args(["hello", "--no-subscribe"])
+    assert result.no_subscribe is True
 
 
 def test_plugin(capsys):

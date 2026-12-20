@@ -69,7 +69,9 @@ def zoom_in_out(t):
     return 0.9 + 0.3 * np.sin(t / 3)
 
 
-def get_text_clips_n_notification(textlist, clip_time=60, height=800, wid=688, size=20):
+def get_text_clips_n_notification(
+    textlist, clip_time=60, height=800, wid=688, size=20, no_subscribe=False
+):
     # colors from https://imagemagick.org/script/color.php
     colors = [
         "plum",
@@ -136,7 +138,7 @@ def get_text_clips_n_notification(textlist, clip_time=60, height=800, wid=688, s
         notification = notification.with_start((0, 0 + (i * interval)))
         notification_sounds.append(notification)
 
-    if clip_time > 6:
+    if clip_time > 6 and not no_subscribe:
         subscribe = mpy.AudioFileClip(subcribe_fname)
         subscribe = subscribe.with_start((0, clip_time - 6))
         notification_sounds.append(subscribe)
@@ -176,7 +178,7 @@ def mainrun(args):
 
     w, h = cclip.size
     texclips, notisounds = get_text_clips_n_notification(
-        TEXTLIST, clip_time=clip_time, wid=w
+        TEXTLIST, clip_time=clip_time, wid=w, no_subscribe=args.no_subscribe
     )
     new_audioclip = mpy.CompositeAudioClip([audio] + notisounds)
 

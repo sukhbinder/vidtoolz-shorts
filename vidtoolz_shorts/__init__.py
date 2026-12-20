@@ -59,6 +59,12 @@ def create_parser(subparser):
     parser.add_argument(
         "--no-clipping", action="store_true", help="If provided, clip is kept as the input size. Used for video already in 16x9 size"
     )
+    parser.add_argument(
+        "-ns",
+        "--no-subscribe",
+        action="store_true",
+        help="If provided, the subscribe notification sound is not added to the short.",
+    )
     return parser
 
 
