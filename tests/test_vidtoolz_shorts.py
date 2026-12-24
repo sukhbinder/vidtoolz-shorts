@@ -20,6 +20,18 @@ def test_create_parser():
     assert result.time == 60
     assert result.startat == 0.0
     assert result.ratio == 1.0
+    assert result.no_subscribe is False
+
+
+def test_no_subscribe_flag():
+    subparser = ArgumentParser().add_subparsers()
+    parser = w.create_parser(subparser)
+
+    result = parser.parse_args(["hello", "-ns"])
+    assert result.no_subscribe is True
+
+    result = parser.parse_args(["hello", "--no-subscribe"])
+    assert result.no_subscribe is True
 
 
 def test_plugin(capsys):
@@ -40,6 +52,21 @@ def test_realcase_shorts(tmpdir):
     parser = w.create_parser(subparser)
 
     argv = [str(introfile), "-o", str(outfile), "-i", "Hello", "-i", "World"]
+    args = parser.parse_args(argv)
+    args.func = None
+    w.shorts_plugin.run(args)
+    assert outfile.exists()
+
+
+@pytest.mark.skipif(IN_GITHUB_ACTIONS, reason="Test doesn't work in Github Actions.")
+def test_realcase_shorts_no_subscribe(tmpdir):
+    outfile = tmpdir / "test_intro_nosubscribe.mp4"
+    testdata = Path(__file__).parent / "test_data"
+    introfile = testdata / "test.mp4"
+    subparser = ArgumentParser().add_subparsers()
+    parser = w.create_parser(subparser)
+
+    argv = [str(introfile), "-o", str(outfile), "-i", "Hello", "-i", "World", "-ns"]
     args = parser.parse_args(argv)
     args.func = None
     w.shorts_plugin.run(args)
